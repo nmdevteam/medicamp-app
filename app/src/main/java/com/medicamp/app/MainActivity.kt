@@ -247,6 +247,7 @@ fun MedicampRoot(
                             val currentStaff = staff ?: return@composable
                             if (currentStaff.role != StaffRole.ADMIN) return@composable
                             AdminDashboardScreen(
+                                        onOpenAbout = { navController.navigate("about") },
                                 staff = currentStaff,
                                 stats = stats,
                                 allParticipants = participants,
@@ -293,6 +294,7 @@ fun MedicampRoot(
                         composable("volunteer") {
                             val currentStaff = staff ?: return@composable
                             VolunteerDashboardScreen(
+                                        onOpenAbout = { navController.navigate("about") },
                                 staff = currentStaff,
                                 participants = participants,
                                 recentScans = recentScans,

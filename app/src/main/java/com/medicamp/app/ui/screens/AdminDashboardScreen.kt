@@ -1,5 +1,6 @@
 package com.medicamp.app.ui.screens
 
+import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -109,6 +110,7 @@ fun AdminDashboardScreen(
     onToggleLanguage: () -> Unit,
     onToggleDarkMode: () -> Unit,
     onOpenProfile: () -> Unit,
+    onOpenAbout: () -> Unit,
     onSignOut: () -> Unit,
     onUpdateFilter: ((RegistrationFilterState) -> RegistrationFilterState) -> Unit,
     onLoadMore: () -> Unit,
@@ -134,7 +136,7 @@ fun AdminDashboardScreen(
         NavTabItem("Patients", Icons.Default.People),
         NavTabItem("Donors", Icons.Default.Bloodtype),
         NavTabItem("Exports", Icons.Default.Download),
-        NavTabItem("Manage", Icons.Default.Settings)
+        NavTabItem("Settings", Icons.Default.Settings)
     )
 
     Scaffold(
@@ -156,9 +158,6 @@ fun AdminDashboardScreen(
                     }
                     IconButton(onClick = onToggleDarkMode) {
                         Icon(Icons.Default.DarkMode, contentDescription = "Theme")
-                    }
-                    IconButton(onClick = onOpenProfile) {
-                        Icon(Icons.Default.AccountCircle, contentDescription = "Profile & 2FA")
                     }
                     IconButton(onClick = onSignOut) {
                         Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = strings.logout)
@@ -235,6 +234,9 @@ when (tab) {
                         )
                         3 -> AdminExportsTab(participants = allParticipants, settings = settings)
                         4 -> AdminManageHubTab(
+                            adminName = staff.name,
+                            onOpenProfile = onOpenProfile,
+                            onOpenAbout = onOpenAbout,
                             settings = settings,
                             staffList = staffList,
                             currentAdminUid = staff.uid,
@@ -258,6 +260,9 @@ when (tab) {
 
 @Composable
 private fun AdminManageHubTab(
+    adminName: String,
+    onOpenProfile: () -> Unit,
+    onOpenAbout: () -> Unit,
     settings: CampSettings,
     staffList: List<StaffUser>,
     currentAdminUid: String,
@@ -274,43 +279,41 @@ private fun AdminManageHubTab(
     ) -> Unit,
     onOpenCreatedRecord: (RegistrationRecord) -> Unit
 ) {
-    var subTab by remember { mutableIntStateOf(0) }
-    Column(modifier = Modifier.fillMaxSize()) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            FilterChip(selected = subTab == 0, onClick = { subTab = 0 }, label = { Text("Camp Settings") })
-            FilterChip(selected = subTab == 1, onClick = { subTab = 1 }, label = { Text("Staff (${staffList.size})") })
-            FilterChip(selected = subTab == 2, onClick = { subTab = 2 }, label = { Text("Walk-In Register") })
-        }
-        when (subTab) {
-            0 -> AdminSettingsTab(
-                settings = settings,
-                isBusy = isBusy,
-                onSaveBanner = onSaveBanner,
-                onSaveDepartments = onSaveDepartments,
-                onSaveExtra = onSaveExtra
-            )
-            1 -> AdminStaffTab(
-                staffList = staffList,
-                currentAdminUid = currentAdminUid,
-                isBusy = isBusy,
-                onCreateStaff = onCreateStaff,
-                onToggleStaff = onToggleStaff
-            )
-            2 -> WalkInRegistrationScreen(
-                settings = settings,
-                language = language,
-                isBusy = isBusy,
-                onSubmit = onSubmitWalkIn,
-                onOpenCreatedParticipant = onOpenCreatedRecord
-            )
-        }
-    }
+    SettingsHub(
+        name = adminName,
+        role = LocalAppStrings.current.adminRoleLabel,
+        onOpenProfile = onOpenProfile,
+        onOpenAbout = onOpenAbout,
+        pages = listOf(
+            SettingsPage("Camp Settings", Icons.Default.Settings) {
+                AdminSettingsTab(
+                    settings = settings,
+                    isBusy = isBusy,
+                    onSaveBanner = onSaveBanner,
+                    onSaveDepartments = onSaveDepartments,
+                    onSaveExtra = onSaveExtra
+                )
+            },
+            SettingsPage("Staff (${staffList.size})", Icons.Default.People) {
+                AdminStaffTab(
+                    staffList = staffList,
+                    currentAdminUid = currentAdminUid,
+                    isBusy = isBusy,
+                    onCreateStaff = onCreateStaff,
+                    onToggleStaff = onToggleStaff
+                )
+            },
+            SettingsPage("Walk-in Registration", Icons.Default.PersonAdd) {
+                WalkInRegistrationScreen(
+                    settings = settings,
+                    language = language,
+                    isBusy = isBusy,
+                    onSubmit = onSubmitWalkIn,
+                    onOpenCreatedParticipant = onOpenCreatedRecord
+                )
+            }
+        )
+    )
 }
 
 @Composable

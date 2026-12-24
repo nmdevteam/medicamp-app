@@ -1,5 +1,6 @@
 package com.medicamp.app.ui.screens
 
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -78,6 +79,7 @@ fun VolunteerDashboardScreen(
     onToggleLanguage: () -> Unit,
     onToggleDarkMode: () -> Unit,
     onOpenProfile: () -> Unit,
+    onOpenAbout: () -> Unit,
     onSignOut: () -> Unit,
     lookupParticipant: (String) -> ParticipantWithAttendance?,
     onOpenParticipant: (ParticipantWithAttendance) -> Unit,
@@ -93,10 +95,10 @@ fun VolunteerDashboardScreen(
 
     val tabs = listOf(
         NavTabItem("Scan", Icons.Default.QrCodeScanner),
-        NavTabItem("Register", Icons.Default.PersonAdd),
         NavTabItem("Check-in", Icons.Default.CheckCircle),
         NavTabItem("Blood", Icons.Default.Bloodtype),
-        NavTabItem("Doctors", Icons.Default.LocalHospital)
+        NavTabItem("Doctors", Icons.Default.LocalHospital),
+        NavTabItem("Settings", Icons.Default.Settings)
     )
 
     Scaffold(
@@ -118,9 +120,6 @@ fun VolunteerDashboardScreen(
                     }
                     IconButton(onClick = onToggleDarkMode) {
                         Icon(Icons.Default.DarkMode, contentDescription = "Theme")
-                    }
-                    IconButton(onClick = onOpenProfile) {
-                        Icon(Icons.Default.AccountCircle, contentDescription = "Profile & 2FA")
                     }
                     IconButton(onClick = onSignOut) {
                         Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = strings.logout)
@@ -167,14 +166,7 @@ when (tab) {
                             lookupParticipant = lookupParticipant,
                             modifier = Modifier.fillMaxSize()
                         )
-                        1 -> WalkInRegistrationScreen(
-                            settings = settings,
-                            language = language,
-                            isBusy = isBusy,
-                            onSubmit = onSubmitWalkIn,
-                            onOpenCreatedParticipant = onOpenCreatedRecord
-                        )
-                        2 -> {
+                        1 -> {
                             var showRecentOnly by remember { mutableStateOf(false) }
                             val list = if (showRecentOnly) recentScans else participants.filter { it.isCampAttended }
                             Column(modifier = Modifier.fillMaxSize()) {
@@ -203,7 +195,7 @@ when (tab) {
                                 )
                             }
                         }
-                        3 -> VolunteerListTab(
+                        2 -> VolunteerListTab(
                             title = strings.bloodTest,
                             items = participants.filter { it.isCampAttended },
                             isLoading = isLoading,
@@ -212,7 +204,7 @@ when (tab) {
                             onOpen = onOpenParticipant,
                             showBloodStatus = true
                         )
-                        4 -> VolunteerListTab(
+                        3 -> VolunteerListTab(
                             title = strings.doctorVisits,
                             items = participants.filter { it.isCampAttended },
                             isLoading = isLoading,
@@ -221,7 +213,24 @@ when (tab) {
                             onOpen = onOpenParticipant,
                             showDoctorStatus = true
                         )
-                    }
+                        4 -> SettingsHub(
+                            name = staff.name,
+                            role = strings.volunteerRoleLabel,
+                            onOpenProfile = onOpenProfile,
+                            onOpenAbout = onOpenAbout,
+                            pages = listOf(
+                                SettingsPage("Walk-in Registration", Icons.Default.PersonAdd) {
+                                    WalkInRegistrationScreen(
+                                        settings = settings,
+                                        language = language,
+                                        isBusy = isBusy,
+                                        onSubmit = onSubmitWalkIn,
+                                        onOpenCreatedParticipant = onOpenCreatedRecord
+                                    )
+                                }
+                            )
+                        )
+}
 }
                 }
             }
